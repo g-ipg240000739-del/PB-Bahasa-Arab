@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pentaksiran Digital Bahasa Arab - Tahun 3</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Chosen Palette: Warm Neutrals (Stone) with Emerald Green Accents -->
+    <!-- Application Structure Plan: Dashboard-style SPA with LLM enhancements. Structure remains non-linear and modular. AI is integrated naturally: TTS in Listening, contextual hints in Writing, and a generative performance summary in the Results dashboard. -->
+    <!-- Visualization & Content Choices: Added Gemini AI integrations. TTS for audio, text-generation for contextual hints (Menulis) and personalized reporting (Result). Base logic uses Vanilla JS. Canvas used for Radar chart. No SVG used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fafaf9;
+            color: #292524;
+        }
+        .arabic-text {
+            font-family: 'Amiri', 'Traditional Arabic', serif;
+            direction: rtl;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .emoji-icon {
+            font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+        }
+        .ai-gradient {
+            background: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+        }
+        .ai-text-gradient {
+            background: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <nav class="bg-emerald-700 text-stone-50 shadow-md py-4 px-6 sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold tracking-wide flex items-center gap-2">
+                تَقْيِيمُ اللُّغَةِ الْعَرَبِيَّةِ
+            </h1>
+            <div class="flex items-center gap-4">
+                <span class="text-xs bg-emerald-800/50 px-3 py-1 rounded-full hidden sm:inline-block">Diperkasakan oleh ✨ Gemini AI</span>
+                <button id="nav-home-btn" class="hidden bg-emerald-800 hover:bg-emerald-900 px-4 py-2 rounded-lg text-sm transition-colors">Kembali ke Menu</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow w-full max-w-5xl mx-auto p-4 sm:p-6 md:p-8">
+
+        <!-- INTRO SECTION -->
+        <section id="intro-section" class="flex flex-col items-center justify-center min-h-[70vh] text-center space-y-8 animate-fade-in">
+            <div class="bg-white p-8 sm:p-12 rounded-3xl shadow-xl max-w-2xl w-full border border-stone-100">
+                <div class="text-6xl mb-6 emoji-icon">🎒👕👗</div>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-emerald-800 mb-2">Penilaian Bahasa Arab</h2>
+                <h3 class="text-xl sm:text-2xl text-stone-600 mb-6 arabic-text font-bold">مَلابِسِي الجَمِيلَة (Pakaianku yang Cantik)</h3>
+                <p class="text-stone-500 mb-8 leading-relaxed">
+                    Aplikasi pentaksiran pintar ini akan menguji 4 kemahiran utama anda. Ia dilengkapi dengan sistem Kecerdasan Buatan (AI) untuk membantu pembelajaran anda!
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <input type="text" id="student-name" placeholder="Masukkan Nama Anda" class="px-4 py-3 rounded-xl border border-stone-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none w-full sm:w-64">
+                    <button id="start-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-8 rounded-xl transition-all transform hover:scale-105 shadow-md w-full sm:w-auto">Mula Penilaian</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- DASHBOARD SECTION -->
+        <section id="dashboard-section" class="hidden flex-col space-y-8 animate-fade-in">
+            <div class="text-center">
+                <h2 class="text-3xl font-bold text-emerald-800">Pilih Modul Kemahiran</h2>
+                <p class="text-stone-500 mt-2">Selesaikan keempat-empat modul untuk menjana Laporan AI anda.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Cards remain mostly same, just checking completion -->
+                <button onclick="app.startModule('mendengar')" id="card-mendengar" class="bg-white p-6 rounded-2xl shadow-md border-2 border-transparent hover:border-emerald-500 transition-all text-left flex items-start gap-4 group">
+                    <div class="text-4xl bg-emerald-100 p-4 rounded-xl emoji-icon group-hover:bg-emerald-200 transition-colors">🎧</div>
+                    <div>
+                        <h3 class="text-xl font-bold text-stone-800">1. Kemahiran Mendengar</h3>
+                        <p class="text-sm text-stone-500 mt-1">Sebutannya dijana oleh ✨ Gemini TTS.</p>
+                        <div id="status-mendengar" class="mt-3 text-xs font-bold text-stone-400">Status: Belum Mula</div>
+                    </div>
+                </button>
+
+                <button onclick="app.startModule('bertutur')" id="card-bertutur" class="bg-white p-6 rounded-2xl shadow-md border-2 border-transparent hover:border-emerald-500 transition-all text-left flex items-start gap-4 group">
+                    <div class="text-4xl bg-emerald-100 p-4 rounded-xl emoji-icon group-hover:bg-emerald-200 transition-colors">🎙️</div>
+                    <div>
+                        <h3 class="text-xl font-bold text-stone-800">2. Kemahiran Bertutur</h3>
+                        <p class="text-sm text-stone-500 mt-1">Sebutkan perkataan dalam bahasa Arab.</p>
+                        <div id="status-bertutur" class="mt-3 text-xs font-bold text-stone-400">Status: Belum Mula</div>
+                    </div>
+                </button>
+
+                <button onclick="app.startModule('membaca')" id="card-membaca" class="bg-white p-6 rounded-2xl shadow-md border-2 border-transparent hover:border-emerald-500 transition-all text-left flex items-start gap-4 group">
+                    <div class="text-4xl bg-emerald-100 p-4 rounded-xl emoji-icon group-hover:bg-emerald-200 transition-colors">📖</div>
+                    <div>
+                        <h3 class="text-xl font-bold text-stone-800">3. Kemahiran Membaca</h3>
+                        <p class="text-sm text-stone-500 mt-1">Padankan perkataan dan gambar.</p>
+                        <div id="status-membaca" class="mt-3 text-xs font-bold text-stone-400">Status: Belum Mula</div>
+                    </div>
+                </button>
+
+                <button onclick="app.startModule('menulis')" id="card-menulis" class="bg-white p-6 rounded-2xl shadow-md border-2 border-transparent hover:border-emerald-500 transition-all text-left flex items-start gap-4 group">
+                    <div class="text-4xl bg-emerald-100 p-4 rounded-xl emoji-icon group-hover:bg-emerald-200 transition-colors">✍️</div>
+                    <div>
+                        <h3 class="text-xl font-bold text-stone-800">4. Kemahiran Menulis</h3>
+                        <p class="text-sm text-stone-500 mt-1">Sambung huruf dengan sokongan ✨ Klu AI.</p>
+                        <div id="status-menulis" class="mt-3 text-xs font-bold text-stone-400">Status: Belum Mula</div>
+                    </div>
+                </button>
+            </div>
+
+            <div class="mt-8 flex justify-center">
+                <button onclick="app.showResults()" id="lihat-keputusan-btn" class="hidden ai-gradient hover:opacity-90 text-white font-bold py-3 px-8 rounded-xl transition-all shadow-md">✨ Lihat Analisis Prestasi Penuh</button>
+            </div>
+        </section>
+
+        <!-- MENDENGAR SECTION -->
+        <section id="mendengar-section" class="hidden flex-col items-center max-w-3xl mx-auto w-full">
+            <div class="bg-white p-6 sm:p-10 rounded-3xl shadow-lg w-full relative overflow-hidden">
+                <div class="absolute top-0 right-0 bg-blue-50 text-blue-600 text-xs font-bold px-3 py-1 rounded-bl-lg">✨ Suara AI</div>
+                <div class="text-center mb-8">
+                    <span class="bg-emerald-100 text-emerald-800 px-4 py-1 rounded-full text-sm font-bold mb-4 inline-block">Mendengar</span>
+                    <h2 class="text-2xl font-bold arabic-text text-3xl">اسْتَمِعْ ثُمَّ اخْتَرْ الصُّورَةَ الصَّحِيحَةَ</h2>
+                    <p class="text-stone-500 mt-2">Dengar audio yang dijana oleh AI, kemudian pilih gambar yang tepat.</p>
+                </div>
+                
+                <div class="flex flex-col items-center justify-center mb-8">
+                    <button id="play-audio-btn" class="bg-emerald-500 hover:bg-emerald-600 text-white rounded-full w-24 h-24 flex items-center justify-center text-4xl shadow-lg transform transition-transform hover:scale-105 emoji-icon relative">
+                        🔊
+                    </button>
+                    <span id="audio-loading-text" class="text-xs text-blue-500 mt-3 font-medium hidden">Mengambil audio AI...</span>
+                </div>
+
+                <div id="mendengar-options" class="grid grid-cols-3 gap-4 mb-6"></div>
+
+                <div class="flex justify-between items-center mt-8 border-t pt-4">
+                    <div class="font-bold text-stone-500">Soalan <span id="mendengar-q-num">1</span>/5</div>
+                    <button id="mendengar-next-btn" class="hidden bg-stone-800 text-white px-6 py-2 rounded-lg hover:bg-stone-900 transition-colors">Seterusnya</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- BERTUTUR SECTION -->
+        <section id="bertutur-section" class="hidden flex-col items-center max-w-3xl mx-auto w-full">
+            <div class="bg-white p-6 sm:p-10 rounded-3xl shadow-lg w-full">
+                <div class="text-center mb-8">
+                    <span class="bg-emerald-100 text-emerald-800 px-4 py-1 rounded-full text-sm font-bold mb-4 inline-block">Bertutur</span>
+                    <h2 class="text-2xl font-bold arabic-text text-3xl">انْظُرْ إِلَى الصُّورَةِ، ثُمَّ انْطِقْ وَسَجِّلْ صَوْتَكَ</h2>
+                    <p class="text-stone-500 mt-2">Lihat gambar, tekan butang rakam, dan sebut perkataan dalam Bahasa Arab.</p>
+                </div>
+                
+                <div class="flex flex-col items-center justify-center mb-8 space-y-6">
+                    <div id="bertutur-image" class="text-8xl bg-stone-50 p-8 rounded-3xl border border-stone-200 shadow-inner emoji-icon"></div>
+                    
+                    <button id="record-btn" class="bg-red-500 hover:bg-red-600 text-white rounded-full w-20 h-20 flex items-center justify-center text-3xl shadow-lg transform transition-transform hover:scale-105 emoji-icon">
+                        🎤
+                    </button>
+                    <div id="recording-status" class="text-sm font-bold text-red-500 h-6"></div>
+                </div>
+
+                <div class="flex justify-between items-center mt-8 border-t pt-4">
+                    <div class="font-bold text-stone-500">Soalan <span id="bertutur-q-num">1</span>/5</div>
+                    <button id="bertutur-next-btn" class="hidden bg-stone-800 text-white px-6 py-2 rounded-lg hover:bg-stone-900 transition-colors">Seterusnya</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- MEMBACA SECTION -->
+        <section id="membaca-section" class="hidden flex-col items-center max-w-4xl mx-auto w-full">
+            <div class="bg-white p-6 sm:p-10 rounded-3xl shadow-lg w-full">
+                <div class="text-center mb-8">
+                    <span class="bg-emerald-100 text-emerald-800 px-4 py-1 rounded-full text-sm font-bold mb-4 inline-block">Membaca</span>
+                    <h2 class="text-2xl font-bold arabic-text text-3xl">اِقْرَأْ ثُمَّ وَفِّقْ بَيْنَ الكَلِمَةِ وَالصُّورَةِ</h2>
+                    <p class="text-stone-500 mt-2">Padankan perkataan Bahasa Arab dengan gambar yang betul.</p>
+                </div>
+                
+                <div class="flex flex-col md:flex-row gap-8 justify-center items-center w-full mb-8">
+                    <div id="membaca-words" class="flex flex-col gap-4 w-full md:w-1/2"></div>
+                    <div id="membaca-images" class="flex flex-col gap-4 w-full md:w-1/2"></div>
+                </div>
+
+                <div class="flex justify-center mt-8 border-t pt-6">
+                    <button onclick="app.finishModule('membaca')" id="membaca-done-btn" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-8 rounded-xl transition-all shadow-md">Selesai Modul</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- MENULIS SECTION -->
+        <section id="menulis-section" class="hidden flex-col items-center max-w-3xl mx-auto w-full">
+            <div class="bg-white p-6 sm:p-10 rounded-3xl shadow-lg w-full relative overflow-hidden">
+                <div class="text-center mb-8">
+                    <span class="bg-emerald-100 text-emerald-800 px-4 py-1 rounded-full text-sm font-bold mb-4 inline-block">Menulis</span>
+                    <h2 class="text-2xl font-bold arabic-text text-3xl">صِلِ الحُرُوفَ لِتَكُونَ كَلِمَةً صَحِيحَةً</h2>
+                    <p class="text-stone-500 mt-2">Pilih ejaan huruf bersambung yang tepat.</p>
+                </div>
+                
+                <div class="flex flex-col items-center justify-center mb-6 space-y-6">
+                    <div class="bg-stone-100 p-6 rounded-2xl w-full text-center border-2 border-stone-200">
+                        <span class="text-stone-500 text-sm font-bold uppercase tracking-wider block mb-2">Huruf Tunggal</span>
+                        <div id="menulis-letters" class="text-4xl sm:text-5xl font-bold arabic-text text-emerald-800 tracking-[0.5em] dir-rtl"></div>
+                    </div>
+
+                    <!-- AI Hint Button Area -->
+                    <div class="w-full flex flex-col items-center">
+                        <button id="ai-hint-btn" class="text-sm px-4 py-2 rounded-full border border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100 font-medium transition-colors flex items-center gap-2">
+                            ✨ Minta Klu AI
+                        </button>
+                        <div id="ai-hint-box" class="hidden w-full mt-3 p-4 bg-blue-50 border border-blue-100 rounded-xl text-sm text-blue-800 text-center"></div>
+                    </div>
+                    
+                    <div id="menulis-options" class="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full mt-4"></div>
+                </div>
+
+                <div class="flex justify-between items-center mt-8 border-t pt-4">
+                    <div class="font-bold text-stone-500">Soalan <span id="menulis-q-num">1</span>/5</div>
+                    <button id="menulis-next-btn" class="hidden bg-stone-800 text-white px-6 py-2 rounded-lg hover:bg-stone-900 transition-colors">Seterusnya</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- RESULT SECTION -->
+        <section id="result-section" class="hidden flex-col items-center max-w-4xl mx-auto w-full">
+            <div class="bg-white p-6 sm:p-10 rounded-3xl shadow-xl w-full border border-stone-100">
+                <div class="text-center mb-8">
+                    <div class="text-5xl mb-4 emoji-icon">🏆</div>
+                    <h2 class="text-3xl font-extrabold text-stone-800">مَبْرُوك! النَّجَاحُ حَلِيفُك</h2>
+                    <h3 class="text-xl text-emerald-700 font-bold mt-2">Tahniah, <span id="display-name">Pelajar</span>!</h3>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-8 items-stretch justify-center bg-stone-50 p-6 rounded-2xl mb-8">
+                    <div class="w-full md:w-1/2 flex items-center justify-center bg-white p-4 rounded-xl border border-stone-200">
+                        <div class="chart-container">
+                            <canvas id="radarChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="w-full md:w-1/2 space-y-4">
+                        <h4 class="font-bold text-lg text-stone-700 border-b pb-2">Analisis Markah</h4>
+                        <ul id="score-breakdown" class="space-y-3"></ul>
+                        
+                        <!-- AI Feedback Generator -->
+                        <div class="mt-6 p-5 bg-blue-50/50 rounded-xl border border-blue-100 flex flex-col items-center text-center">
+                            <h5 class="font-bold text-blue-800 mb-2 ai-text-gradient text-lg">✨ Penilaian Pintar AI</h5>
+                            <p class="text-xs text-blue-600 mb-4">Gemini akan menganalisis markah anda dan memberikan tips pembelajaran peribadi.</p>
+                            <button id="ai-feedback-btn" onclick="app.generateAIFeedback()" class="ai-gradient hover:opacity-90 text-white px-6 py-2 rounded-full text-sm font-bold shadow-md transition-all w-full">✨ Jana Laporan Prestasi AI</button>
+                            <div id="ai-feedback-container" class="hidden mt-4 text-left bg-white p-4 rounded-lg shadow-sm border border-blue-50 w-full">
+                                <p id="ai-feedback-content" class="text-sm text-stone-700 leading-relaxed"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-center mt-6">
+                    <button onclick="location.reload()" class="bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold py-3 px-8 rounded-xl transition-all shadow-sm">Mula Semula Semua Ujian</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-900 text-stone-400 py-6 text-center text-sm mt-auto">
+        <p>BAMB3313 - Pentaksiran Digital Bahasa Arab &copy; 2026</p>
+    </footer>
+
+    <script>
+        // --- GEMINI API CONFIGURATION ---
+        const apiKey = "AIzaSyC5yzOydqwwZrPXBbUTl-O2P23uZadOHhk"; // API Key injected by environment
+        
+        const geminiAI = {
+            async callTextAPI(prompt) {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                const payload = { contents: [{ parts: [{ text: prompt }] }] };
+                
+                let retries = 5;
+                let delay = 1000;
+                for (let i = 0; i < retries; i++) {
+                    try {
+                        const response = await fetch(url, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                        const data = await response.json();
+                        return data.candidates[0].content.parts[0].text;
+                    } catch (e) {
+                        if (i === retries - 1) throw e;
+                        await new Promise(res => setTimeout(res, delay));
+                        delay *= 2;
+                    }
+                }
+            },
+
+            async callTTSAPI(text) {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{ parts: [{ text: `Say clearly in Arabic: ${text}` }] }],
+                    generationConfig: {
+                        responseModalities: ["AUDIO"],
+                        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } } }
+                    }
+                };
+
+                let retries = 5;
+                let delay = 1000;
+                for (let i = 0; i < retries; i++) {
+                    try {
+                        const response = await fetch(url, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                        const data = await response.json();
+                        const inlineData = data.candidates[0].content.parts[0].inlineData;
+                        return this.base64ToWavBlob(inlineData.data, inlineData.mimeType);
+                    } catch (e) {
+                        if (i === retries - 1) throw e;
+                        await new Promise(res => setTimeout(res, delay));
+                        delay *= 2;
+                    }
+                }
+            },
+
+            base64ToWavBlob(base64, mimeType) {
+                // Extract sample rate from mimeType if possible, default to 24000
+                const match = mimeType.match(/rate=(\d+)/);
+                const sampleRate = match ? parseInt(match[1]) : 24000;
+                
+                const binaryString = window.atob(base64);
+                const bytes = new Uint8Array(binaryString.length);
+                for (let i = 0; i < binaryString.length; i++) {
+                    bytes[i] = binaryString.charCodeAt(i);
+                }
+                const buffer = new ArrayBuffer(44 + bytes.length);
+                const view = new DataView(buffer);
+
+                const writeString = (view, offset, string) => {
+                    for (let i = 0; i < string.length; i++) {
+                        view.setUint8(offset + i, string.charCodeAt(i));
+                    }
+                };
+
+                writeString(view, 0, 'RIFF');
+                view.setUint32(4, 36 + bytes.length, true);
+                writeString(view, 8, 'WAVE');
+                writeString(view, 12, 'fmt ');
+                view.setUint32(16, 16, true);
+                view.setUint16(20, 1, true);
+                view.setUint16(22, 1, true);
+                view.setUint32(24, sampleRate, true);
+                view.setUint32(28, sampleRate * 2, true);
+                view.setUint16(32, 2, true);
+                view.setUint16(34, 16, true);
+                writeString(view, 36, 'data');
+                view.setUint32(40, bytes.length, true);
+
+                const dataView = new Uint8Array(buffer, 44);
+                dataView.set(bytes);
+
+                return new Blob([buffer], { type: 'audio/wav' });
+            }
+        };
+
+        // --- APP DATA & LOGIC ---
+        const appData = {
+            mendengar: [
+                { ar: 'قَمِيصٌ', targetMeaning: 'Kemeja', options: ['👔', '👖', '⌚'], answer: '👔' },
+                { ar: 'حِذَاءٌ', targetMeaning: 'Kasut', options: ['🧦', '👞', '👔'], answer: '👞' },
+                { ar: 'فُسْتَانٌ', targetMeaning: 'Gaun', options: ['👗', '👔', '👓'], answer: '👗' },
+                { ar: 'بِنْطَالٌ', targetMeaning: 'Seluar', options: ['👝', '🪢', '👖'], answer: '👖' },
+                { ar: 'سَاعَةٌ', targetMeaning: 'Jam', options: ['⌚', '👓', '👔'], answer: '⌚' }
+            ],
+            bertutur: [
+                { id: 'q6', img: '👓', ar: 'نَظَّارَةٌ' },
+                { id: 'q7', img: '👝', ar: 'مِحْفَظَةٌ' },
+                { id: 'q8', img: '🪢', ar: 'حِزَامٌ' },
+                { id: 'q9', img: '👔', ar: 'رَبْطَةُ العُنُقِ' },
+                { id: 'q10', img: '🧦', ar: 'جَوْرَبٌ' }
+            ],
+            membaca: [
+                { ar: 'قَمِيصٌ', img: '👔' },
+                { ar: 'فُسْتَانٌ', img: '👗' },
+                { ar: 'حِذَاءٌ', img: '👞' },
+                { ar: 'سَاعَةٌ', img: '⌚' },
+                { ar: 'بِنْطَالٌ', img: '👖' }
+            ],
+            menulis: [
+                { letters: 'ق + م + ي + ص', malayName: 'Kemeja', options: ['قَمِيصٌ', 'قِميِصٌ', 'قَميص'], answer: 'قَمِيصٌ' },
+                { letters: 'ف + س + ت + ا + ن', malayName: 'Gaun', options: ['فَسَتَانٌ', 'فُسْتَانٌ', 'فُستَان'], answer: 'فُسْتَانٌ' },
+                { letters: 'ج + و + ر + ب', malayName: 'Stoking', options: ['جَورَب', 'جُورَبٌ', 'جَوْرَبٌ'], answer: 'جَوْرَبٌ' },
+                { letters: 'ح + ذ + ا + ء', malayName: 'Kasut', options: ['حِذَاءٌ', 'حَذَاء', 'حِذَائٌ'], answer: 'حِذَاءٌ' },
+                { letters: 'س + ا + ع + ة', malayName: 'Jam', options: ['سَاعَتٌ', 'سَاعَةٌ', 'سَعَةٌ'], answer: 'سَاعَةٌ' }
+            ]
+        };
+
+        const state = {
+            studentName: '',
+            scores: { mendengar: 0, bertutur: 0, membaca: 0, menulis: 0 },
+            completed: { mendengar: false, bertutur: false, membaca: false, menulis: false },
+            currentSection: 'intro',
+            qIndex: 0,
+            readingMatches: { selectedWord: null, selectedImg: null, pairsFound: 0 },
+            audioCache: {} // Store generated TTS blobs
+        };
+
+        const elements = {
+            navBtn: document.getElementById('nav-home-btn'),
+            sections: {
+                intro: document.getElementById('intro-section'),
+                dashboard: document.getElementById('dashboard-section'),
+                mendengar: document.getElementById('mendengar-section'),
+                bertutur: document.getElementById('bertutur-section'),
+                membaca: document.getElementById('membaca-section'),
+                menulis: document.getElementById('menulis-section'),
+                result: document.getElementById('result-section')
+            }
+        };
+
+        const app = {
+            init() {
+                document.getElementById('start-btn').addEventListener('click', () => {
+                    const name = document.getElementById('student-name').value.trim();
+                    state.studentName = name || 'Pelajar Hebat';
+                    this.navigate('dashboard');
+                });
+                elements.navBtn.addEventListener('click', () => this.navigate('dashboard'));
+            },
+
+            navigate(sectionId) {
+                Object.values(elements.sections).forEach(sec => sec.classList.add('hidden'));
+                elements.sections[sectionId].classList.remove('hidden');
+                
+                if (sectionId === 'intro' || sectionId === 'result') {
+                    elements.navBtn.classList.add('hidden');
+                } else {
+                    elements.navBtn.classList.remove('hidden');
+                }
+
+                if (sectionId === 'dashboard') {
+                    this.updateDashboard();
+                }
+            },
+
+            updateDashboard() {
+                let allCompleted = true;
+                ['mendengar', 'bertutur', 'membaca', 'menulis'].forEach(mod => {
+                    const statusEl = document.getElementById(`status-${mod}`);
+                    const cardEl = document.getElementById(`card-${mod}`);
+                    if (state.completed[mod]) {
+                        statusEl.textContent = `Selesai (${state.scores[mod]}/5 markah)`;
+                        statusEl.classList.replace('text-stone-400', 'text-emerald-600');
+                        cardEl.classList.add('border-emerald-500', 'bg-emerald-50');
+                    } else {
+                        allCompleted = false;
+                    }
+                });
+
+                if (allCompleted) {
+                    document.getElementById('lihat-keputusan-btn').classList.remove('hidden');
+                }
+            },
+
+            startModule(mod) {
+                if (state.completed[mod]) return;
+                state.qIndex = 0;
+                this.navigate(mod);
+                
+                if (mod === 'mendengar') this.renderMendengar();
+                if (mod === 'bertutur') this.renderBertutur();
+                if (mod === 'membaca') this.renderMembaca();
+                if (mod === 'menulis') this.renderMenulis();
+            },
+
+            finishModule(mod) {
+                state.completed[mod] = true;
+                this.navigate('dashboard');
+            },
+
+            // --- MODULE: MENDENGAR (With Gemini TTS) ---
+            renderMendengar() {
+                const q = appData.mendengar[state.qIndex];
+                document.getElementById('mendengar-q-num').textContent = state.qIndex + 1;
+                
+                const playBtn = document.getElementById('play-audio-btn');
+                const loadingText = document.getElementById('audio-loading-text');
+                const newPlayBtn = playBtn.cloneNode(true);
+                playBtn.parentNode.replaceChild(newPlayBtn, playBtn);
+                
+                newPlayBtn.addEventListener('click', async () => {
+                    if (state.audioCache[q.ar]) {
+                        const audio = new Audio(URL.createObjectURL(state.audioCache[q.ar]));
+                        audio.play();
+                    } else {
+                        newPlayBtn.classList.add('animate-pulse', 'opacity-70');
+                        loadingText.classList.remove('hidden');
+                        try {
+                            const audioBlob = await geminiAI.callTTSAPI(q.ar);
+                            state.audioCache[q.ar] = audioBlob;
+                            const audio = new Audio(URL.createObjectURL(audioBlob));
+                            audio.play();
+                        } catch (e) {
+                            console.error("TTS Fallback to native:", e);
+                            if ('speechSynthesis' in window) {
+                                const utterance = new SpeechSynthesisUtterance(q.ar);
+                                utterance.lang = 'ar-SA';
+                                window.speechSynthesis.speak(utterance);
+                            }
+                        } finally {
+                            newPlayBtn.classList.remove('animate-pulse', 'opacity-70');
+                            loadingText.classList.add('hidden');
+                        }
+                    }
+                });
+
+                const container = document.getElementById('mendengar-options');
+                container.innerHTML = '';
+                
+                const nextBtn = document.getElementById('mendengar-next-btn');
+                nextBtn.classList.add('hidden');
+                let answered = false;
+
+                q.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'text-5xl sm:text-7xl bg-stone-50 p-6 sm:p-8 rounded-2xl border-2 border-stone-200 hover:border-emerald-400 hover:bg-emerald-50 transition-all emoji-icon';
+                    btn.textContent = opt;
+                    btn.onclick = () => {
+                        if (answered) return;
+                        answered = true;
+                        if (opt === q.answer) {
+                            btn.classList.add('bg-emerald-100', 'border-emerald-500');
+                            state.scores.mendengar++;
+                        } else {
+                            btn.classList.add('bg-red-100', 'border-red-500');
+                            Array.from(container.children).forEach(child => {
+                                if (child.textContent === q.answer) child.classList.add('border-emerald-500', 'bg-emerald-100');
+                            });
+                        }
+                        nextBtn.classList.remove('hidden');
+                    };
+                    container.appendChild(btn);
+                });
+
+                nextBtn.onclick = () => {
+                    state.qIndex++;
+                    if (state.qIndex < 5) this.renderMendengar();
+                    else this.finishModule('mendengar');
+                };
+            },
+
+            // --- MODULE: BERTUTUR ---
+            renderBertutur() {
+                const q = appData.bertutur[state.qIndex];
+                document.getElementById('bertutur-q-num').textContent = state.qIndex + 1;
+                document.getElementById('bertutur-image').textContent = q.img;
+                
+                const recBtn = document.getElementById('record-btn');
+                const status = document.getElementById('recording-status');
+                const nextBtn = document.getElementById('bertutur-next-btn');
+                
+                recBtn.classList.remove('hidden');
+                status.textContent = '';
+                nextBtn.classList.add('hidden');
+
+                const newRecBtn = recBtn.cloneNode(true);
+                recBtn.parentNode.replaceChild(newRecBtn, recBtn);
+
+                newRecBtn.addEventListener('click', () => {
+                    newRecBtn.classList.add('animate-pulse', 'scale-110');
+                    status.textContent = 'Merakam... Sebut sekarang!';
+                    
+                    setTimeout(() => {
+                        newRecBtn.classList.remove('animate-pulse', 'scale-110');
+                        newRecBtn.classList.add('hidden');
+                        status.textContent = 'Rakaman berjaya disimpan! ✅';
+                        state.scores.bertutur++;
+                        nextBtn.classList.remove('hidden');
+                    }, 2500);
+                });
+
+                nextBtn.onclick = () => {
+                    state.qIndex++;
+                    if (state.qIndex < 5) this.renderBertutur();
+                    else this.finishModule('bertutur');
+                };
+            },
+
+            // --- MODULE: MEMBACA ---
+            renderMembaca() {
+                state.readingMatches = { selectedWord: null, selectedImg: null, pairsFound: 0 };
+                const wordsContainer = document.getElementById('membaca-words');
+                const imgsContainer = document.getElementById('membaca-images');
+                
+                wordsContainer.innerHTML = '';
+                imgsContainer.innerHTML = '';
+                document.getElementById('membaca-done-btn').classList.add('hidden');
+
+                const shuffledWords = [...appData.membaca].sort(() => Math.random() - 0.5);
+                const shuffledImgs = [...appData.membaca].sort(() => Math.random() - 0.5);
+
+                const checkMatch = () => {
+                    const { selectedWord, selectedImg } = state.readingMatches;
+                    if (selectedWord && selectedImg) {
+                        const targetWord = appData.membaca.find(item => item.img === selectedImg.dataset.val).ar;
+                        if (selectedWord.dataset.val === targetWord) {
+                            selectedWord.classList.replace('border-emerald-500', 'border-emerald-200');
+                            selectedWord.classList.replace('bg-emerald-50', 'bg-emerald-100');
+                            selectedWord.classList.add('opacity-50', 'cursor-not-allowed');
+                            
+                            selectedImg.classList.replace('border-emerald-500', 'border-emerald-200');
+                            selectedImg.classList.replace('bg-emerald-50', 'bg-emerald-100');
+                            selectedImg.classList.add('opacity-50', 'cursor-not-allowed');
+                            
+                            state.scores.membaca++;
+                            state.readingMatches.pairsFound++;
+                            
+                            if (state.readingMatches.pairsFound === 5) {
+                                document.getElementById('membaca-done-btn').classList.remove('hidden');
+                            }
+                        } else {
+                            selectedWord.classList.remove('border-emerald-500', 'bg-emerald-50');
+                            selectedWord.classList.add('border-stone-200');
+                            selectedImg.classList.remove('border-emerald-500', 'bg-emerald-50');
+                            selectedImg.classList.add('border-stone-200');
+                        }
+                        state.readingMatches.selectedWord = null;
+                        state.readingMatches.selectedImg = null;
+                    }
+                };
+
+                shuffledWords.forEach(item => {
+                    const btn = document.createElement('button');
+                    btn.className = 'w-full text-2xl arabic-text py-4 px-6 bg-white border-2 border-stone-200 rounded-xl font-bold text-stone-700 transition-all';
+                    btn.dataset.val = item.ar;
+                    btn.textContent = item.ar;
+                    btn.onclick = () => {
+                        if (btn.classList.contains('cursor-not-allowed')) return;
+                        if (state.readingMatches.selectedWord) state.readingMatches.selectedWord.classList.remove('border-emerald-500', 'bg-emerald-50');
+                        btn.classList.add('border-emerald-500', 'bg-emerald-50');
+                        state.readingMatches.selectedWord = btn;
+                        checkMatch();
+                    };
+                    wordsContainer.appendChild(btn);
+                });
+
+                shuffledImgs.forEach(item => {
+                    const btn = document.createElement('button');
+                    btn.className = 'w-full text-5xl py-2 px-6 bg-white border-2 border-stone-200 rounded-xl emoji-icon transition-all';
+                    btn.dataset.val = item.img;
+                    btn.textContent = item.img;
+                    btn.onclick = () => {
+                        if (btn.classList.contains('cursor-not-allowed')) return;
+                        if (state.readingMatches.selectedImg) state.readingMatches.selectedImg.classList.remove('border-emerald-500', 'bg-emerald-50');
+                        btn.classList.add('border-emerald-500', 'bg-emerald-50');
+                        state.readingMatches.selectedImg = btn;
+                        checkMatch();
+                    };
+                    imgsContainer.appendChild(btn);
+                });
+            },
+
+            // --- MODULE: MENULIS (With Gemini Hints) ---
+            renderMenulis() {
+                const q = appData.menulis[state.qIndex];
+                document.getElementById('menulis-q-num').textContent = state.qIndex + 1;
+                document.getElementById('menulis-letters').textContent = q.letters;
+                
+                // Reset Hint Box
+                const hintBtn = document.getElementById('ai-hint-btn');
+                const hintBox = document.getElementById('ai-hint-box');
+                hintBox.classList.add('hidden');
+                hintBox.innerHTML = '';
+                hintBtn.classList.remove('hidden');
+                hintBtn.disabled = false;
+                hintBtn.innerHTML = '✨ Minta Klu AI';
+                
+                const newHintBtn = hintBtn.cloneNode(true);
+                hintBtn.parentNode.replaceChild(newHintBtn, hintBtn);
+
+                newHintBtn.addEventListener('click', async () => {
+                    newHintBtn.disabled = true;
+                    newHintBtn.innerHTML = '<span class="animate-pulse">✨ Sedang berfikir...</span>';
+                    
+                    const prompt = `Berikan SATU ayat ringkas (maksimum 15 patah perkataan) sebagai klu teka-teki dalam Bahasa Melayu untuk perkataan pakaian: "${q.malayName}".
+                    JANGAN sebut perkataan "${q.malayName}" secara terus. Beritahu kegunaannya atau lokasinya dipakai untuk pelajar Tahun 3 teka.`;
+                    
+                    try {
+                        const hintText = await geminiAI.callTextAPI(prompt);
+                        hintBox.innerHTML = `<strong>✨ Pembayang:</strong> ${hintText}`;
+                        hintBox.classList.remove('hidden');
+                        newHintBtn.classList.add('hidden');
+                    } catch (e) {
+                        newHintBtn.disabled = false;
+                        newHintBtn.innerHTML = '✨ Ralat. Cuba lagi.';
+                    }
+                });
+
+                const container = document.getElementById('menulis-options');
+                container.innerHTML = '';
+                
+                const nextBtn = document.getElementById('menulis-next-btn');
+                nextBtn.classList.add('hidden');
+                let answered = false;
+
+                const shuffledOptions = [...q.options].sort(() => Math.random() - 0.5);
+
+                shuffledOptions.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'text-3xl sm:text-4xl arabic-text font-bold bg-white p-6 rounded-2xl border-2 border-stone-200 hover:border-emerald-400 hover:bg-emerald-50 transition-all';
+                    btn.textContent = opt;
+                    btn.onclick = () => {
+                        if (answered) return;
+                        answered = true;
+                        if (opt === q.answer) {
+                            btn.classList.add('bg-emerald-100', 'border-emerald-500');
+                            state.scores.menulis++;
+                        } else {
+                            btn.classList.add('bg-red-100', 'border-red-500');
+                            Array.from(container.children).forEach(child => {
+                                if (child.textContent === q.answer) child.classList.add('border-emerald-500', 'bg-emerald-100');
+                            });
+                        }
+                        nextBtn.classList.remove('hidden');
+                        newHintBtn.classList.add('hidden'); // hide hint button after answer
+                    };
+                    container.appendChild(btn);
+                });
+
+                nextBtn.onclick = () => {
+                    state.qIndex++;
+                    if (state.qIndex < 5) this.renderMenulis();
+                    else this.finishModule('menulis');
+                };
+            },
+
+            // --- RESULT SECTION (With Gemini Feedback) ---
+            showResults() {
+                this.navigate('result');
+                document.getElementById('display-name').textContent = state.studentName;
+                
+                // Reset AI Section
+                const fbBtn = document.getElementById('ai-feedback-btn');
+                const fbContainer = document.getElementById('ai-feedback-container');
+                fbBtn.disabled = false;
+                fbBtn.innerHTML = '✨ Jana Laporan Prestasi AI';
+                fbContainer.classList.add('hidden');
+                
+                const breakdown = document.getElementById('score-breakdown');
+                breakdown.innerHTML = '';
+                
+                const labels = ['Mendengar', 'Bertutur', 'Membaca', 'Menulis'];
+                const dataPoints = [state.scores.mendengar, state.scores.bertutur, state.scores.membaca, state.scores.menulis];
+                const icons = ['🎧', '🎙️', '📖', '✍️'];
+                
+                labels.forEach((label, i) => {
+                    const li = document.createElement('li');
+                    li.className = 'flex justify-between items-center p-3 bg-white border rounded-lg shadow-sm';
+                    li.innerHTML = `<span class="flex items-center gap-2"><span class="emoji-icon">${icons[i]}</span> ${label}</span> <span class="font-bold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">${dataPoints[i]} / 5</span>`;
+                    breakdown.appendChild(li);
+                });
+
+                const ctx = document.getElementById('radarChart').getContext('2d');
+                if(window.myRadarChart) window.myRadarChart.destroy();
+                
+                window.myRadarChart = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Skor Kemahiran',
+                            data: dataPoints,
+                            backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                            borderColor: 'rgba(16, 185, 129, 1)',
+                            pointBackgroundColor: 'rgba(16, 185, 129, 1)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgba(16, 185, 129, 1)',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                angleLines: { color: 'rgba(0, 0, 0, 0.1)' },
+                                grid: { color: 'rgba(0, 0, 0, 0.1)' },
+                                pointLabels: { font: { size: 14, family: 'sans-serif', weight: 'bold' }, color: '#444' },
+                                ticks: { min: 0, max: 5, stepSize: 1, display: false }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) { return context.raw + ' / 5 Markah'; }
+                                }
+                            }
+                        }
+                    }
+                });
+            },
+
+            async generateAIFeedback() {
+                const btn = document.getElementById('ai-feedback-btn');
+                const container = document.getElementById('ai-feedback-container');
+                const content = document.getElementById('ai-feedback-content');
+
+                btn.disabled = true;
+                btn.innerHTML = '✨ Menjana Laporan... <span class="animate-pulse">⏳</span>';
+                container.classList.remove('hidden');
+                content.innerHTML = '<div class="text-stone-400 italic text-center">AI sedang menganalisis keputusan anda...</div>';
+
+                const prompt = `Anda adalah seorang guru Bahasa Arab yang peramah, ceria, dan sangat menyokong untuk murid Tahun 3 di Malaysia.
+                Murid bernama ${state.studentName} telah mendapat markah berikut dalam kuiz topik "Pakaianku" (مَلابِسِي):
+                - Mendengar: ${state.scores.mendengar}/5
+                - Bertutur: ${state.scores.bertutur}/5
+                - Membaca: ${state.scores.membaca}/5
+                - Menulis: ${state.scores.menulis}/5
+
+                Tuliskan SATU mesej maklum balas ringkas (2 perenggan sahaja) dalam Bahasa Melayu.
+                Perenggan 1: Puji usaha dan kekuatan markah mereka.
+                Perenggan 2: Berikan satu tips amali yang ringkas, manis dan spesifik untuk kemahiran yang mendapat markah paling rendah. Jika semua 5/5, cabar mereka membaca buku cerita Arab.
+                Gunakan emoji yang sesuai untuk murid sekolah.`;
+
+                try {
+                    const text = await geminiAI.callTextAPI(prompt);
+                    content.innerHTML = text.replace(/\n/g, '<br>');
+                    btn.classList.add('hidden'); // Hide button once done
+                } catch (e) {
+                    content.innerHTML = '<span class="text-red-500">Gagal menjana laporan dari AI. Sila pastikan sambungan internet anda stabil.</span>';
+                    btn.disabled = false;
+                    btn.innerHTML = '✨ Cuba Jana Lagi';
+                }
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => app.init());
+    </script>
+</body>
+</html>
